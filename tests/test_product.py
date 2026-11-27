@@ -1,9 +1,9 @@
 import pytest
 from src import models   
 
-def test_valid_product_and_repr():
-    product = models.Product(1, "  Test_1 Product  ", 2343.2, 32)
-    
+product = models.Product(1, "  Test_1 Product  ", 2343.2, 32)
+
+def test_valid_product_and_repr():    
     assert product.id == 1
     assert product.name == "Test_1 Product"
     assert product.price == 2343.2
@@ -33,3 +33,38 @@ def test_valid_product_and_repr():
 def test_invalid_id_rejection(id, name, price, stock, error_type):
     with pytest.raises(error_type):
         models.Product(id, name, price, stock)
+
+def test_valid_add_stock():
+    product.add_stock(1)
+    product.add_stock(99)
+
+@pytest.mark.parametrize(
+    ("quantity_to_add", "error"),
+    [
+        (True, TypeError),
+        ("12", TypeError),
+        (-2, ValueError),
+        (0, ValueError),
+    ]
+)
+def test_invalid_add_stock(quantity_to_add, error):
+    with pytest.raises(error):
+        product.add_stock(quantity_to_add)
+
+def test_valid_remove_stock():
+    product.remove_stock(1)
+    product.remove_stock(99)
+
+@pytest.mark.parametrize(
+    ("quantity_to_remove", "error"),
+    [
+        (True, TypeError),
+        ("12", TypeError),
+        (-2, ValueError),
+        (0, ValueError),
+        (33, ValueError),
+    ]
+)
+def test_invalid_remove_stock(quantity_to_remove, error):
+    with pytest.raises(error):
+        product.remove_stock(quantity_to_remove)
