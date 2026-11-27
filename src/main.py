@@ -1,4 +1,4 @@
-import models
+from src import models
 from datetime import date
 
 class Inventory:
