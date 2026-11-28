@@ -3,7 +3,7 @@ from src.models import Product
 
 @pytest.fixture
 def product() -> Product:
-    return Product(999999, "  Test_1 Product  ", 2343.2, 32)
+    return Product(999999, "  Test1_Product  ", 2343.2, 32)
 
 def test_valid_product_and_repr(product):    
     assert product.id == 999999
