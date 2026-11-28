@@ -20,7 +20,6 @@ class Inventory:
     def add_stock(self, pid: int, qty: int) -> None:
         product: models.Product = self.get_product(pid)
         product.add_stock(qty)
-        
     
     def remove_stock(self, pid: int, qty: int) -> None:
         product: models.Product = self.get_product(pid)
