@@ -1,5 +1,6 @@
 import pytest
 from datetime import date, datetime, timedelta
+from src import models
 from src.models import ProductWithExpiryDate
 
 @pytest.fixture
@@ -29,9 +30,8 @@ def test_invalid_date(product, exp_date):
 @pytest.mark.parametrize(
     ("exp_date", "status"),
     [
-        (date(202, 11, 12), True),
+        (date.today() - timedelta(days=3), True),
         (date.today(), True),
-        (date.today() + timedelta(days=1), False),
         (date.today() + timedelta(days=1), False),
         (date.today() + timedelta(days=10), False)
     ]
@@ -39,7 +39,6 @@ def test_invalid_date(product, exp_date):
 def test_is_expired(product, exp_date, status):
     product.exp_date = exp_date
     assert product.is_expired() == status
-
 
 @pytest.mark.parametrize(
     ("exp_date", "from_expiry"),
@@ -52,3 +51,22 @@ def test_is_expired(product, exp_date, status):
 def test_time_from_expiry(product, exp_date, from_expiry):
     product.exp_date = exp_date
     assert product.time_from_expiry() == from_expiry
+
+@pytest.mark.parametrize(
+    ("today_val", "exp_date", "exp_status"),
+    [
+        (date(2025, 11, 27), date(2026, 12, 20), False),
+        (date(2025, 11, 27), date(2024, 12, 20), True),
+        (date(2026, 12, 20), date(2026, 12, 20), True),
+        (date(2023, 12, 20), date(2026, 12, 20), False),
+    ],
+)
+def test_dynamic_date(monkeypatch, product, today_val, exp_date, exp_status):
+    class FakeDate(date):
+        @classmethod
+        def today(cls):
+            return today_val
+
+    product.exp_date = exp_date
+    monkeypatch.setattr(models, "date", FakeDate)
+    assert product.is_expired() is exp_status
