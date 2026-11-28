@@ -43,7 +43,7 @@ class Product:
     def name(self, pn: str) -> None:
         if not isinstance(pn, str):
             raise TypeError("Product name must be a string")
-        if len(pn.strip())< 1 or len(pn.strip()) > 20:
+        if len(pn.strip()) < 1 or len(pn.strip()) > 20:
             raise ValueError("Product name should be from 1 to 20 characters")
         self._name: str = pn.strip()
 
@@ -82,7 +82,7 @@ class ProductWithExpiryDate(Product):
     def is_expired(self) -> bool:
         return date.today() >= self.exp_date
 
-    def time_to_expire(self) -> int:
+    def time_from_expire(self) -> int:
         """Returns how many days ago it expired in negative form if product already expired"""
         return (self.exp_date - date.today()).days
 
