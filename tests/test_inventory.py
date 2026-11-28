@@ -1,5 +1,4 @@
 import pytest, copy
-from types import SimpleNamespace
 from datetime import date, timedelta
 from src.models import Product, ProductWithExpiryDate
 from src.main import Inventory
@@ -79,22 +78,30 @@ def test_remove_stock(inventory):
     assert product.stock == 10
     assert product_with_expiry.stock == 10
 
-def test_low_stock_products(inventory):
-    massive_inv = copy.deepcopy(inventory)
+@pytest.mark.parametrize(
+    ("threshold", "low_stock"),
+    [
+        (10, 3),
+        (20, 5),
+        (50, 8),
+        (100, 10)
+    ]
+)
+def test_low_stock_products(threshold, low_stock):
+    massive_inv = Inventory(threshold)
     i = 50
     stocks = [12, 43, 10, 43, 41, 1, 3, 51, 8, 134, 72]
     for stock in stocks:
         massive_inv.add(Product(id=i, name=f"Test{i}_Product", price=20, stock=stock))
         i+=1
-    assert len(massive_inv.get_low_stock_products()) == 3
+    assert len(massive_inv.get_low_stock_products()) == low_stock
 
-def test_expiry_date(inventory):
-    massive_inv = copy.deepcopy(inventory)
+def test_expiry_date():
+    massive_inv = Inventory(10)
     i = 50
     dates = [
         date.today() - timedelta(days=5),
         date.today() - timedelta(days=1),
-        date.today() - timedelta(days=0),
         date.today(),
         date.today() + timedelta(days=5),
         date.today() + timedelta(days=3)
@@ -102,4 +109,4 @@ def test_expiry_date(inventory):
     for d in dates:
         massive_inv.add(ProductWithExpiryDate(id=i, name=f"Test{i}_Product", price=20, stock=20, exp_date=d))
         i+=1
-    assert len(massive_inv.get_expired_products()) == 4
+    assert len(massive_inv.get_expired_products()) == 3
