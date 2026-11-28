@@ -7,11 +7,15 @@ def product() -> Product:
 
 def test_valid_product_and_repr(product):    
     assert product.id == 999999
-    assert product.name == "Test_1 Product"
+    assert product.name == "Test1_Product"
     assert product.price == 2343.2
     assert product.stock == 32
     assert repr(product) == f"(id={product.id}) Name: {product.name}, Quantity = {product.stock}, Price = {product.price}"
-    
+
+def test_id_overriding(product):
+    with pytest.raises(AttributeError):
+        product.id = 1
+
 @pytest.mark.parametrize(
     ("id", "name", "price", "stock", "error_type"),
     [
