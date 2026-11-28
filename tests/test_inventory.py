@@ -1,4 +1,4 @@
-import pytest
+import pytest, copy
 from types import SimpleNamespace
 from datetime import date, timedelta
 from src.models import Product, ProductWithExpiryDate
@@ -10,7 +10,7 @@ def product():
 
 @pytest.fixture
 def product_with_expiry():
-    return ProductWithExpiryDate(11, "Test4_Product", 569, 65, date.today() - timedelta(weeks=1))
+    return ProductWithExpiryDate(11, "Test4_Product", 569, 65, date.today() + timedelta(weeks=1))
 
 @pytest.fixture
 def inventory(product, product_with_expiry):
@@ -25,11 +25,24 @@ def test_valid_inventory(product, product_with_expiry, inventory):
     assert inventory.low_threshold == 10
 
 @pytest.mark.parametrize(
+    ("value", "error"),
+    [
+        (True, TypeError),
+        ("12", TypeError),
+        (23.4, TypeError),
+        (-5, ValueError)
+    ]
+)
+def test_invalid_threshold(value, error):
+    with pytest.raises(error):
+        Inventory(value)
+
+@pytest.mark.parametrize(
     ("argument", "error"),
     [
-        ((10, "Test3_Product", 378, 16), TypeError),
-        ({10: Product(10, "Test3_Product", 378, 16)}, TypeError),
-        (Product(10, "Test3_Product", 378, 16), ValueError),
+        ((10, "Test_Product", 378, 16), TypeError),
+        ({10: Product(10, "Test_Product", 378, 16)}, TypeError),
+        (Product(10, "Test_Product", 378, 16), ValueError),
         
     ]
 )
@@ -66,12 +79,27 @@ def test_remove_stock(inventory):
     assert product.stock == 10
     assert product_with_expiry.stock == 10
 
-# to be parametrized
 def test_low_stock_products(inventory):
-    assert inventory.get_low_stock_products() == []
+    massive_inv = copy.deepcopy(inventory)
+    i = 50
+    stocks = [12, 43, 10, 43, 41, 1, 3, 51, 8, 134, 72]
+    for stock in stocks:
+        massive_inv.add(Product(id=i, name=f"Test{i}_Product", price=20, stock=stock))
+        i+=1
+    assert len(massive_inv.get_low_stock_products()) == 3
 
-# to be parametrized
-def test_expired_products(inventory):
-    assert inventory.get_expired_products() == []
-    
-# test threshold edge cases
+def test_expiry_date(inventory):
+    massive_inv = copy.deepcopy(inventory)
+    i = 50
+    dates = [
+        date.today() - timedelta(days=5),
+        date.today() - timedelta(days=1),
+        date.today() - timedelta(days=0),
+        date.today(),
+        date.today() + timedelta(days=5),
+        date.today() + timedelta(days=3)
+    ]
+    for d in dates:
+        massive_inv.add(ProductWithExpiryDate(id=i, name=f"Test{i}_Product", price=20, stock=20, exp_date=d))
+        i+=1
+    assert len(massive_inv.get_expired_products()) == 4
