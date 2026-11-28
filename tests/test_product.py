@@ -1,9 +1,11 @@
 import pytest
-from src import models   
+from src.models import Product   
 
-product = models.Product(999999, "  Test_1 Product  ", 2343.2, 32)
+@pytest.fixture
+def product() -> Product:
+    return Product(999999, "  Test_1 Product  ", 2343.2, 32)
 
-def test_valid_product_and_repr():    
+def test_valid_product_and_repr(product):    
     assert product.id == 999999
     assert product.name == "Test_1 Product"
     assert product.price == 2343.2
@@ -32,9 +34,9 @@ def test_valid_product_and_repr():
 )
 def test_invalid_product_creation(id, name, price, stock, error_type):
     with pytest.raises(error_type):
-        models.Product(id, name, price, stock)
+        Product(id, name, price, stock)
 
-def test_valid_add_stock():
+def test_valid_add_stock(product):
     product.add_stock(1)
     assert product.stock == 33
     
@@ -50,16 +52,16 @@ def test_valid_add_stock():
         (0, ValueError),
     ]
 )
-def test_invalid_add_stock(quantity_to_add, error):
+def test_invalid_add_stock(product, quantity_to_add, error):
     with pytest.raises(error):
         product.add_stock(quantity_to_add)
 
-def test_valid_remove_stock():
+def test_valid_remove_stock(product):
     product.remove_stock(1)
-    assert product.stock == 131
+    assert product.stock == 31
     
-    product.remove_stock(99)
-    assert product.stock == 32
+    product.remove_stock(20)
+    assert product.stock == 11
 
 @pytest.mark.parametrize(
     ("quantity_to_remove", "error"),
@@ -71,6 +73,6 @@ def test_valid_remove_stock():
         (33, ValueError),
     ]
 )
-def test_invalid_remove_stock(quantity_to_remove, error):
+def test_invalid_remove_stock(product, quantity_to_remove, error):
     with pytest.raises(error):
         product.remove_stock(quantity_to_remove)
