@@ -82,7 +82,7 @@ class ProductWithExpiryDate(Product):
     def is_expired(self) -> bool:
         return date.today() >= self.exp_date
 
-    def time_from_expire(self) -> int:
+    def time_from_expiry(self) -> int:
         """Returns how many days ago it expired in negative form if product already expired"""
         return (self.exp_date - date.today()).days
 
