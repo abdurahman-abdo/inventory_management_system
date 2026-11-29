@@ -3,9 +3,11 @@ from datetime import date, datetime, timedelta
 from src import models
 from src.models import ProductWithExpiryDate
 
+
 @pytest.fixture
 def product():
     return ProductWithExpiryDate(1, "Test2_Product", 213, 23, date.fromisoformat("2026-12-31"))
+
 
 def test_valid_prod_with_expiry(product):
     assert product.id == 1
@@ -13,7 +15,8 @@ def test_valid_prod_with_expiry(product):
     assert product.price == 213
     assert product.stock == 23
     assert product.exp_date == date(2026, 12, 31)
-    assert repr(product) ==  f"(id={product.id}) Name: {product.name}, Quantity = {product.stock}, Price = {product.price}, Expiry date = {product.exp_date}"
+    assert repr(
+        product) == f"(id={product.id}) Name: {product.name}, Quantity = {product.stock}, Price = {product.price}, Expiry date = {product.exp_date}"
 
 
 @pytest.mark.parametrize(
@@ -26,6 +29,7 @@ def test_valid_prod_with_expiry(product):
 def test_invalid_date(product, exp_date):
     with pytest.raises(TypeError):
         product.exp_date = exp_date
+
 
 @pytest.mark.parametrize(
     ("exp_date", "status"),
@@ -40,6 +44,7 @@ def test_is_expired(product, exp_date, status):
     product.exp_date = exp_date
     assert product.is_expired() == status
 
+
 @pytest.mark.parametrize(
     ("exp_date", "from_expiry"),
     [
@@ -51,6 +56,7 @@ def test_is_expired(product, exp_date, status):
 def test_time_from_expiry(product, exp_date, from_expiry):
     product.exp_date = exp_date
     assert product.time_from_expiry() == from_expiry
+
 
 @pytest.mark.parametrize(
     ("today_val", "exp_date", "exp_status"),
